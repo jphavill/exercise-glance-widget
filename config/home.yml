@@ -1,0 +1,360 @@
+- name: Startpage
+  width: slim
+  hide-desktop-navigation: true
+  center-vertically: true
+  head-widgets:
+    - type: search
+      search-engine: google
+      placeholder: ".a .b .t .y"
+      bangs:
+        - title: YouTube
+          shortcut: ".y"
+          url: https://www.youtube.com/results?search_query={QUERY}
+        - title: Anime
+          shortcut: ".a"
+          url: https://nyaa.si/?f=0&c=1_2&q={QUERY}
+        - title: Audiobooks
+          shortcut: ".b"
+          url: https://btdig.com/search?q={QUERY}
+        - title: Movies
+          shortcut: ".t"
+          url: https://1337x.to/sort-search/{QUERY}/seeders/desc/1/
+      autofocus: false
+
+  columns:
+    - size: full
+      widgets:
+        - type: monitor
+          cache: 1m
+          title: Services
+          sites:
+            - title: Jellyfin
+              url: http://100.103.155.109:8096/web/#/home
+              icon: di:jellyfin
+              same-tab: true
+            - title: Qbittorrent
+              url: http://100.103.155.109:8001/
+              icon: di:qbittorrent
+              same-tab: true
+            - title: Hoarder
+              url: http://100.77.232.83:3088/dashboard/bookmarks
+              icon: sh:karakeep
+              same-tab: true
+            - title: Portainer
+              url: http://100.103.155.109:9000/#!/home
+              icon: sh:portainer-pink
+              same-tab: true
+            - title: PiHole
+              url: http://192.168.1.226/admin/
+              icon: si:pihole
+              same-tab: true
+            - title: Pi Portainer
+              url: http://192.168.1.226:9002/#!/home
+              icon: si:portainer
+              same-tab: true
+            - title: Mac Portainer
+              url: http://100.77.232.83:9000/#!/home
+              icon: si:portainer
+              same-tab: true
+
+        - type: custom-api
+          title: Pullups
+          title-url: http://100.77.232.83:8003/
+          url: http://100.77.232.83:8003/api/widgets/pullups
+          cache: 1m
+          headers:
+            X-Timezone: America/Halifax
+            Accept: application/json
+          template: |
+            <style>
+              .pullups-widget {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+              }
+
+              .pullups-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 1rem;
+              }
+
+              .pullups-total {
+                display: flex;
+                flex-direction: column;
+                gap: 0.2rem; /* loosened spacing */
+              }
+
+              .pullups-total-number {
+                font-size: 2rem;
+                line-height: 1;
+                font-weight: 700;
+                color: var(--color-primary);
+              }
+
+              .pullups-total-label,
+              .pullups-subtle {
+                font-size: 0.8rem;
+                line-height: 1.2; /* slightly more breathing room */
+                color: var(--color-subdue);
+              }
+
+              .pullups-meta {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                justify-content: flex-start;
+                gap: 0.15rem; /* small spacing between number + goal */
+                text-align: right;
+              }
+
+              .pullups-heatmap {
+                display: grid;
+                grid-template-columns: repeat(10, 1fr);
+                gap: 0.35rem;
+              }
+
+              .pullups-day {
+                aspect-ratio: 1 / 1;
+                border-radius: 0.35rem;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+              }
+
+              .pullups-day.level-0 { background: rgba(255, 255, 255, 0.06); }
+              .pullups-day.level-1 { background: rgba(120, 200, 255, 0.22); }
+              .pullups-day.level-2 { background: rgba(120, 200, 255, 0.45); }
+              .pullups-day.level-3 { background: rgba(120, 200, 255, 0.68); }
+              .pullups-day.level-4 { background: rgba(120, 200, 255, 0.92); }
+
+              .pullups-legend {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+              }
+
+              .pullups-legend-scale {
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+              }
+
+              .pullups-legend-box {
+                width: 0.8rem;
+                height: 0.8rem;
+                border-radius: 0.2rem;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+              }
+
+              .pullups-legend-box.level-0 { background: rgba(255, 255, 255, 0.06); }
+              .pullups-legend-box.level-1 { background: rgba(120, 200, 255, 0.22); }
+              .pullups-legend-box.level-2 { background: rgba(120, 200, 255, 0.45); }
+              .pullups-legend-box.level-3 { background: rgba(120, 200, 255, 0.68); }
+              .pullups-legend-box.level-4 { background: rgba(120, 200, 255, 0.92); }
+            </style>
+
+            <div class="pullups-widget">
+              <div class="pullups-header">
+                <div class="pullups-total">
+                  <div class="pullups-total-number">
+                    {{ .JSON.Int "year_total" }}
+                  </div>
+                  <div class="pullups-total-label">this year</div>
+                </div>
+
+                <div class="pullups-meta">
+                  <div class="pullups-total">
+                    <div class="pullups-total-number">
+                      {{ with index (.JSON.Array "last_30_days") 29 }}
+                        {{ .Int "count" }}
+                      {{ end }}
+                    </div>
+                    <div class="pullups-subtle">
+                     {{ .JSON.Int "daily_goal" }}/day
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pullups-heatmap">
+                {{ range .JSON.Array "last_30_days" }}
+                  <div
+                    class="pullups-day level-{{ .Int "heat_level" }}"
+                    data-popover-type="text"
+                    data-popover-text="{{ .String "date" }} — {{ .Int "count" }} pullups">
+                  </div>
+                {{ end }}
+              </div>
+
+              <div class="pullups-legend">
+                <div class="pullups-legend-scale">
+                  <span class="pullups-subtle">less</span>
+                  <span class="pullups-legend-box level-0"></span>
+                  <span class="pullups-legend-box level-1"></span>
+                  <span class="pullups-legend-box level-2"></span>
+                  <span class="pullups-legend-box level-3"></span>
+                  <span class="pullups-legend-box level-4"></span>
+                  <span class="pullups-subtle">more</span>
+                </div>
+              </div>
+            </div>
+        - type: custom-api
+          title: Tailscale Devices
+          title-url: https://login.tailscale.com/admin/machines
+          url: https://api.tailscale.com/api/v2/tailnet/-/devices
+          headers:
+            Authorization: Bearer ${TAILSCALE-API-KEY}
+          cache: 10m
+          options:
+            collapseAfter: 4
+            # disableOfflineIndicator: true
+            # disableUpdateIndicator: true
+            # prioritiseTags: true
+          template: |
+            <style>
+              .device-info-container-tailscale {
+                position: relative;
+                overflow: hidden;
+                height: 1.5em;
+              }
+
+              .device-info-tailscale {
+                display: flex;
+                transition: transform 0.2s ease, opacity 0.2s ease;
+              }
+
+              .device-ip-tailscale {
+                position: absolute;
+                top: 0;
+                left: 0;
+                transform: translateY(-100%);
+                opacity: 0;
+                transition: transform 0.2s ease, opacity 0.2s ease;
+              }
+
+              .device-info-container-tailscale:hover .device-info-tailscale {
+                transform: translateY(100%);
+                opacity: 0;
+              }
+
+              .device-info-container-tailscale:hover .device-ip-tailscale {
+                transform: translateY(0);
+                opacity: 1;
+              }
+
+              .update-indicator-tailscale {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: var(--color-primary);
+                display: inline-block;
+                margin-left: 4px;
+                vertical-align: middle;
+              }
+
+              .offline-indicator-tailscale {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: var(--color-negative);
+                display: inline-block;
+                margin-left: 4px;
+                vertical-align: middle;
+              }
+
+              .device-name-container-tailscale {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              }
+
+              .indicators-container-tailscale {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+              }
+            </style>
+            <ul class="list list-gap-10 collapsible-container" data-collapse-after="{{ .Options.IntOr "collapseAfter" 3 }}">
+              {{ range .JSON.Array "devices" }}
+              <li>
+                <div class="flex items-center gap-10">
+                  <div class="device-name-container-tailscale grow">
+                    <span class="size-h4 block text-truncate color-primary">
+                      {{ findMatch "^([^.]+)" (.String "name") }}
+                    </span>
+                    <div class="indicators-container-tailscale">
+                      {{ if and (not ($.Options.BoolOr "disableUpdateIndicator" false)) (.Bool "updateAvailable") }}
+                      <span class="update-indicator-tailscale" data-popover-type="text" data-popover-text="Update Available"></span>
+                      {{ end }}
+
+                      {{ if not ($.Options.BoolOr "disableOfflineIndicator" false) }}
+                      {{ $lastSeen := .String "lastSeen" | parseTime "rfc3339" }}
+                      {{ if not ($lastSeen.After (offsetNow "-10s")) }}
+                      {{ $lastSeenTimezoned := $lastSeen.In now.Location }}
+                      <span class="offline-indicator-tailscale" data-popover-type="text"
+                        data-popover-text="Offline - Last seen {{ $lastSeenTimezoned.Format " Jan 2 3:04pm" }}"></span>
+                      {{ end }}
+                      {{ end }}
+
+                    </div>
+                  </div>
+                </div>
+                <div class="device-info-container-tailscale">
+                  <ul class="list-horizontal-text device-info-tailscale">
+                    <li>{{ .String "os" }}</li>
+                    <li>
+                      {{ if and ($.Options.BoolOr "prioritiseTags" false) (.Exists "tags.0") }}
+                        {{ trimPrefix "tag:" (.String "tags.0") }}
+                      {{ else }}
+                        {{ .String "user" }}
+                      {{ end }}
+                    </li>
+                  </ul>
+                  <div class="device-ip-tailscale">
+                    {{ .String "addresses.0"}}
+                  </div>
+                </div>
+              </li>
+              {{ end }}
+            </ul>
+
+    - size: small
+      widgets:
+        - type: server-stats
+          servers:
+            - type: local
+              name: Services
+              hide-mountpoints-by-default: true
+              mountpoints:
+                "/mnt/backups":
+                  name: backups
+                  hide: false
+                "/mnt/bulk":
+                  name: bulk
+                  hide: false
+
+        - type: bookmarks
+          groups:
+            - title: Linux Isos
+              links:
+                - title: 1337x
+                  url: https://1337x.to/home/
+                - title: Monkrus
+                  url:  https://rentry.co/FMHYB64#m0nkrus
+            - title: Slow Home
+              links:
+                - title: Printer
+                  url: http://192.168.1.14/#/
+                - title: Exercise
+                  url: http://100.77.232.83:8003/
+
+        - type: calendar
+          first-day-of-week: monday
+
+        - type: weather
+          units: metric
+          hour-format: 24h
+          location: Halifax, Canada
+    

@@ -1,0 +1,15 @@
+services:
+  glance:
+    container_name: glance
+    image: glanceapp/glance
+    restart: unless-stopped
+    volumes:
+      - ./config:/app/config
+      - ./assets:/app/assets
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /mnt/backups:/mnt/backups:ro
+      - /mnt/bulk:/mnt/bulk:ro
+    ports:
+      - 8080:8080
+    env_file: .env
