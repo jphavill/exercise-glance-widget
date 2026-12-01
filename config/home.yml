@@ -32,6 +32,10 @@
               url: http://100.103.155.109:8096/web/#/home
               icon: di:jellyfin
               same-tab: true
+            - title: Pinchflat
+              url: http://100.103.155.109:8945/
+              icon: sh:pinchflat
+              same-tab: true
             - title: Qbittorrent
               url: http://100.103.155.109:8001/
               icon: di:qbittorrent
@@ -347,8 +351,8 @@
               links:
                 - title: Printer
                   url: http://192.168.1.14/#/
-                - title: Exercise
-                  url: http://100.77.232.83:8003/
+                - title: Odin
+                  url: http://100.77.232.83:8006/
 
         - type: calendar
           first-day-of-week: monday
